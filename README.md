@@ -16,21 +16,31 @@ The first client is a Flutter application targeting Android and iOS. The current
 4. Run `flutter test`.
 5. Run `flutter run` on an Android or iOS device/emulator.
 
-## Authentication
+## Authentication and profiles
 
-The app is connected to a dedicated Neon Managed Better Auth project in AWS Europe (Frankfurt). Email/password sign-up and sign-in call the Better Auth API. Session cookies are stored with Flutter Secure Storage and sent with subsequent requests. The app checks the saved session on launch and exposes sign-out from the profile.
+The app uses Neon Managed Better Auth for email/password authentication. Session cookies are stored with Flutter Secure Storage.
 
-The sign-up username is currently stored in Better Auth's persistent `name` field and displayed as the public Spooky identity. A separate profile service with globally unique username enforcement, profile editing, and user-owned content is still required.
+A Neon Function named `profileapi` provides the authenticated profile API:
+- `GET /` returns the signed-in user's profile and creates the initial profile row when needed.
+- `PUT /` updates the username, display name, bio, and avatar key.
+- The function validates the Better Auth session by forwarding the caller's session cookie to the Better Auth `get-session` endpoint. The caller cannot submit a user ID to choose whose profile is changed.
+- Usernames are case-insensitively unique in PostgreSQL. A collision returns HTTP 409.
+- Profile rows reference `neon_auth.user(id)` and are removed when the auth user is deleted.
+
+The profile API is deployed at:
+`https://br-wild-glitter-bh9mvml5-profileapi.compute.c-10.eu-central-1.aws.neon.tech/`
+
+The SQL migration is in `backend/migrations/001_spooky_profiles.sql`; the function source is in `backend/profile-api/`. The Flutter profile screen loads persisted profile data and the Edit Profile screen saves changes through the API.
 
 ### Not yet enabled or verified
 
 - Email verification is currently disabled in the development auth configuration; enable it and add the verification-code flow before public launch.
 - Google OAuth is configured as a shared provider at the auth service, but the native Flutter OAuth redirect/deep-link flow is not implemented.
 - Password reset UI and deep-link handling are not implemented.
-- No real-user end-to-end sign-up/sign-in test has been performed from an Android/iOS build.
-- Flutter analysis and tests have not been run in this environment.
-
-The 18+ checkbox is a self-declaration, not verified age assurance. The current feed, notifications, and post content remain local sample data; publishing, moderation, and social graph APIs are not connected.
+- No real-user end-to-end sign-up/sign-in/profile-save test has been performed from an Android/iOS build.
+- Flutter analysis, tests, and Android/iOS builds have not been run in this environment.
+- The 18+ checkbox is a self-declaration, not verified age assurance.
+- Feed posts, notifications, follows, and moderation remain local sample data; publishing and social graph APIs are not connected.
 
 ## Identity and safety
 
