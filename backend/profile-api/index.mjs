@@ -21,6 +21,7 @@ async function sessionFor(request) {
   const tokenData = await tokenResponse.json();
   const token = tokenData?.token || tokenData?.data?.token;
   if (!token) throw new Error('Authentication service did not return a JWT');
+  await rpc(token, 'spooky_get_profile');
   return { user: data.user, token };
 }
 
