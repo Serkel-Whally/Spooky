@@ -16,8 +16,8 @@ const b=p.match(/^\/users\/([0-9a-f-]{36})\/block$/i);if(b&&request.method==='PU
 if(p==='/explore/search'&&request.method==='GET'){const q=(u.searchParams.get('q')||'').trim();if(q.length<2||q.length>80)return json({error:'Search must contain 2–80 characters.'},400);return json(await rpc(t,'spooky_explore_search',{p_query:q,p_limit:Math.min(Math.max(Number(u.searchParams.get('limit')||20),1),30)}));}
 if(p==='/communities'&&request.method==='GET'){const q=(u.searchParams.get('q')||'').trim();if(q.length>80)return json({error:'Search must be 80 characters or fewer.'},400);return json({communities:await rpc(t,'spooky_communities_list',{p_query:q,p_limit:Math.min(Math.max(Number(u.searchParams.get('limit')||30),1),50)})});}
 if(p==='/communities'&&request.method==='POST'){const x=await request.json();return json({community:await rpc(t,'spooky_community_create',{p_name:x.name||'',p_slug:x.slug||'',p_description:x.description||'',p_category:x.category||'General'})},201);}
-const cm=p.match(/^\\/communities\\/([0-9a-f-]{36})\\/members$/i);if(cm&&request.method==='GET')return json({members:await rpc(t,'spooky_community_members_list',{p_community_id:cm[1]})});
-const member=p.match(/^\\/communities\\/([0-9a-f-]{36})\\/members\\/([0-9a-f-]{36})$/i);
+const cm=p.match(/^\/communities\/([0-9a-f-]{36})\/members$/i);if(cm&&request.method==='GET')return json({members:await rpc(t,'spooky_community_members_list',{p_community_id:cm[1]})});
+const member=p.match(/^\/communities\/([0-9a-f-]{36})\/members\/([0-9a-f-]{36})$/i);
 if(member&&request.method==='PUT'){const x=await request.json();return json(await rpc(t,'spooky_community_set_role',{p_community_id:member[1],p_user_id:member[2],p_role:x.role||'member'}));}
 if(member&&request.method==='DELETE')return json(await rpc(t,'spooky_community_remove_member',{p_community_id:member[1],p_user_id:member[2]}));
 if(p==='/notifications'&&request.method==='GET')return json({notifications:await rpc(t,'spooky_notifications_list',{p_limit:Math.min(Math.max(Number(u.searchParams.get('limit')||40),1),80)})});
