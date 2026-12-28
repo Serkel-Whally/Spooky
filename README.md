@@ -30,6 +30,9 @@ The Neon Function `profileapi` is the authenticated application API:
 - `PUT /users/:id/follow` follows or unfollows a member.
 - `PUT /users/:id/block` blocks or unblocks a member and removes mutual follows.
 - `GET /blocks` lists accounts blocked by the signed-in member.
+- `GET /explore/search?q=...` searches public member profiles and post text, excluding blocked accounts.
+- `GET /topics` lists active discussion topics and post counts.
+- `GET /topics/feed?topic=...` loads conversations for a selected topic.
 - `POST /reports` submits a report for a post, comment, or member.
 - `POST /admin/login` signs in through Neon Auth and returns a short-lived bearer token.
 - `GET /admin/session`, `/admin/overview`, and `/admin/reports?status=open|reviewing|resolved|dismissed|all` provide protected moderation data.
@@ -46,23 +49,24 @@ The Data API is enabled for the `spooky` database with the Managed Auth provider
 - `backend/migrations/002_spooky_social.sql` — posts, comments, reactions, follows, and authenticated SQL RPC functions.
 - `backend/migrations/003_spooky_safety.sql` — reports, blocks, block-aware feed filtering, and interaction safeguards.
 - `backend/migrations/004_spooky_admin_moderation.sql` — admin roles, report queue, moderation audit log, content moderation states, and admin-only RPCs.
+- `backend/migrations/005_spooky_explore.sql` — authenticated people/post search, topic discovery, and topic feeds.
 - `backend/scripts/grant-admin.sql` — owner account provisioning template (replace the email placeholder and run as database owner).
 
-All three migrations have been applied to the Neon `main` branch.
+All five migrations have been applied to the Neon `main` branch.
 
 ## Current limitations and verification
 
-- The profile screen is not yet fully wired to load and save the persisted profile; the backend profile endpoints are available.
+- Explore now uses live search and topic feeds backed by authenticated database functions.
 - Report submission and account blocking are implemented in the API and mobile post menu. Blocked members are filtered from feeds, mutual follows are removed, and follow/reaction/comment actions between blocked accounts are rejected.
 - The report queue and moderation audit trail are persistent. A separate static admin dashboard is scaffolded in `admin/`; deploy it with that directory as the project root. Admin login is gated by the database `spooky_admins` table, and report/content RPCs independently enforce that role.
 - Before the first moderator can sign in, create the owner account in Neon Auth and run `backend/scripts/grant-admin.sql` as the database owner with that account's email. Do not give admin access to an unverified account.
-- Appeals, automated moderation, rate limiting, and mute controls are not yet implemented. The new API source is committed, but its attempted Neon Function deployment failed; the live API is still on deployment 7 and does not yet expose the new safety routes.
+- Appeals, automated moderation, rate limiting, and mute controls are not yet implemented.
 - Email verification is disabled in the development auth configuration. Enable it and add the verification-code flow before public launch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
 - Neon Function deployment 14 is active and completed. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
-- A live authenticated API round-trip and a device-level sign-up/post/comment/reaction test have not been completed from this environment because external DNS resolution is unavailable here.
+- A live authenticated API round-trip and a device-level sign-up/post/comment/reaction/search test have not been completed from this environment because external DNS resolution is unavailable here.
 - Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
 ## Identity and safety
