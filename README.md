@@ -6,7 +6,7 @@ Spooky is an anonymous-first social network designed around pseudonymous identit
 
 ## Mobile app
 
-The first client is a Flutter application targeting Android and iOS. The current foundation includes a polished dark-first interface, local sample content, feed navigation, explore, post creation, notifications, and profile screens.
+The first client is a Flutter application targeting Android and iOS. The current frontend includes a dark-first interface, onboarding, sign-in/sign-up screens, pseudonymous username validation, a sample feed, explore, post composition, activity, and profile screens.
 
 ## Run locally
 
@@ -16,10 +16,12 @@ The first client is a Flutter application targeting Android and iOS. The current
 
 ## Current implementation status
 
-The current app is a frontend MVP foundation using local mock data. Authentication, persistent storage, live feeds, moderation services, messaging, and backend APIs are not connected yet.
+Onboarding and authentication UI are implemented, including client-side validation and an 18+ confirmation for registration. **Authentication is not connected**: account creation, sign-in, password recovery, Google OAuth, identity persistence, and backend APIs require a configured authentication service. The existing feed and profile content remains local sample data. Do not treat the current form as a working account system.
 
-## Product principles
+## Identity and safety
 
-- Pseudonymous to other members, accountable to the platform.
-- Privacy and user safety are product features, not afterthoughts.
-- Calm, expressive conversations without a horror-themed interface.
+- Members are represented publicly by a chosen username.
+- Email and password fields are intended for private account access and must be handled by a secure auth provider.
+- Pseudonymity is not absolute anonymity; the platform must remain accountable for abuse and safety.
+- Age confirmation in this prototype is a UI acknowledgement, not verified age assurance.
+
