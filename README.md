@@ -2,11 +2,11 @@
 
 **Be yourself. Stay unknown.**
 
-Spooky is an anonymous-first social network designed around pseudonymous identity, thoughtful conversations, interest-based communities, and strong user safety.
+Spooky is an anonymous-first social network built around pseudonymous identity, thoughtful conversations, interest-based communities, and user safety.
 
 ## Mobile app
 
-The first client is a Flutter application targeting Android and iOS. The current frontend includes onboarding, email/password account screens, session restoration, sign-out, a dark-first feed, Explore, post composition, Activity, and a profile view.
+The first client is a Flutter application targeting Android and iOS. It includes onboarding, email/password account screens, session restoration, sign-out, a dark-first feed, Explore, post composition, Activity, and a profile view.
 
 ## Run locally
 
@@ -16,36 +16,43 @@ The first client is a Flutter application targeting Android and iOS. The current
 4. Run `flutter test`.
 5. Run `flutter run` on an Android or iOS device/emulator.
 
-## Authentication and profiles
+## Authentication and backend
 
-The app uses Neon Managed Better Auth for email/password authentication. Session cookies are stored with Flutter Secure Storage.
+Spooky uses Neon Managed Better Auth for email/password authentication. Session cookies are stored with Flutter Secure Storage.
 
-A Neon Function named `profileapi` provides the authenticated profile API:
-- `GET /` returns the signed-in user's profile and creates the initial profile row when needed.
-- `PUT /` updates the username, display name, bio, and avatar key.
-- The function validates the Better Auth session by forwarding the caller's session cookie to the Better Auth `get-session` endpoint. The caller cannot submit a user ID to choose whose profile is changed.
-- Usernames are case-insensitively unique in PostgreSQL. A collision returns HTTP 409.
-- Profile rows reference `neon_auth.user(id)` and are removed when the auth user is deleted.
+The Neon Function `profileapi` is the authenticated application API:
+- `GET /profile` loads or initializes the signed-in user's public profile.
+- `PUT /profile` updates the signed-in user's username, display name, bio, and avatar key.
+- `GET /posts?feed=for-you|following|trending|latest` loads persistent feed posts.
+- `POST /posts` publishes a text post.
+- `GET /posts/:id/comments` and `POST /posts/:id/comments` load and add replies.
+- `PUT /posts/:id/reaction` toggles a reaction.
+- `PUT /users/:id/follow` follows or unfollows a member.
+- `DELETE /posts/:id` soft-deletes a post owned by the signed-in member.
 
-The profile API is deployed and its latest active Neon Functions deployment completed successfully (deployment 4). The deployment bundle must include both `index.mjs` and `package.json` at the ZIP root so the `pg` dependency is installed.
+The function validates the Better Auth session cookie, obtains a short-lived Managed Auth JWT, then calls the Neon Data API. Database operations run through SQL RPC functions that use `auth.uid()` and enforce the caller identity server-side. The app does not send a trusted user ID for writes.
 
-API URL:
-`https://br-wild-glitter-bh9mvml5-profileapi.compute.c-10.eu-central-1.aws.neon.tech/`
+The Data API is enabled for the `spooky` database with the Managed Auth provider. Its URL and the Auth URL are public service endpoints; database credentials are not embedded in the Flutter app.
 
-The SQL migration is in `backend/migrations/001_spooky_profiles.sql`; the function source is in `backend/profile-api/`. The Flutter profile screen loads persisted profile data and the Edit Profile screen saves changes through the API.
+## Database migrations
 
-### Not yet enabled or verified
+- `backend/migrations/001_spooky_profiles.sql` — persistent member profiles and case-insensitive unique usernames.
+- `backend/migrations/002_spooky_social.sql` — posts, comments, reactions, follows, and authenticated SQL RPC functions.
 
-- Email verification is currently disabled in the development auth configuration; enable it and add the verification-code flow before public launch.
-- Google OAuth is configured as a shared provider at the auth service, but the native Flutter OAuth redirect/deep-link flow is not implemented.
+Both migrations have been applied to the Neon `main` branch.
+
+## Current limitations and verification
+
+- The profile screen is not yet fully wired to load and save the persisted profile; the backend profile endpoints are available.
+- Notifications, communities, Explore search, report/block/mute workflows, moderation tools, and media uploads are not yet backed by live services.
+- Email verification is disabled in the development auth configuration. Enable it and add the verification-code flow before public launch.
+- Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
-- No real-user end-to-end sign-up/sign-in/profile-save test has been performed from an Android/iOS build.
-- Flutter analysis, tests, and Android/iOS builds have not been run in this environment.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
-- Feed posts, notifications, follows, and moderation remain local sample data; publishing and social graph APIs are not connected.
+- The API deployment is active (Neon Function deployment 6). Database tables and RPC functions were created and confirmed in Neon.
+- A live authenticated API round-trip and a device-level sign-up/post/comment/reaction test have not been completed from this environment because external DNS resolution is unavailable here.
+- Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
 ## Identity and safety
 
-- Members are represented publicly by a chosen pseudonymous name.
-- Email and password are private account credentials; never expose them in public profile data.
-- Pseudonymity is not absolute anonymity. The platform must remain accountable for abuse and safety.
+Members are represented publicly by a chosen pseudonymous name. Pseudonymity is not absolute anonymity: Spooky retains an accountable platform identity and must provide reporting, moderation, appeals, and privacy controls before public launch.
