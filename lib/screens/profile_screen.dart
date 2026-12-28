@@ -6,6 +6,7 @@ import '../widgets/ghost_mark.dart';
 import '../widgets/post_card.dart';
 import '../data/mock_posts.dart';
 import 'profile_edit_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.username = 'quietly_here', this.onSignOut});
@@ -60,7 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
         Row(children: [
           const Spacer(),
-          IconButton(onPressed: () {}, icon: const Icon(Icons.settings_outlined, color: AppTheme.muted)),
+          IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())), tooltip: 'Settings', icon: const Icon(Icons.settings_outlined, color: AppTheme.muted)),
           IconButton(onPressed: widget.onSignOut, tooltip: 'Sign out', icon: const Icon(Icons.logout_rounded, color: AppTheme.muted)),
         ]),
         Center(child: Column(children: [
