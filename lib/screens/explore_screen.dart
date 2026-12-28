@@ -99,9 +99,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
       if(posts.isNotEmpty)...[
         const Text('CONVERSATIONS',style:TextStyle(color:AppTheme.muted,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.2)),
         const SizedBox(height:10),
-        ...posts.map((post)=>PostCard(post:post)),
+        ...posts.map((post)=>PostCard(post:post,onLike:(active)=>_reaction(post,active))),
       ],
     ]);
+  }
+
+  Future<void> _reaction(SpookyPost post,bool active)async{
+    try{await SocialService.instance.setReaction(post.id,active);}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(SocialService.readableError(e))));}
   }
 
   Widget _person(Map<String,dynamic> user){
