@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/home_shell.dart';
+import 'screens/onboarding_screen.dart';
 import 'theme/app_theme.dart';
 
 class SpookyApp extends StatelessWidget {
@@ -11,7 +11,7 @@ class SpookyApp extends StatelessWidget {
       title: 'Spooky',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const HomeShell(),
+      home: const OnboardingScreen(),
     );
   }
 }
