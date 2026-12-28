@@ -5,12 +5,16 @@ import '../widgets/post_card.dart';
 import '../data/mock_posts.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.username = 'quietly_here', this.onSignOut});
+  final String username;
+  final VoidCallback? onSignOut;
+
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
     Row(children: [
       const Spacer(),
       IconButton(onPressed: () {}, icon: const Icon(Icons.settings_outlined, color: AppTheme.muted)),
+      IconButton(onPressed: onSignOut, tooltip: 'Sign out', icon: const Icon(Icons.logout_rounded, color: AppTheme.muted)),
     ]),
     Center(child: Column(children: [
       Container(width: 88, height: 88, decoration: BoxDecoration(
@@ -18,9 +22,9 @@ class ProfileScreen extends StatelessWidget {
         boxShadow: [BoxShadow(color: AppTheme.violet.withValues(alpha: .2), blurRadius: 24)]),
         child: const Center(child: GhostMark(size: 52))),
       const SizedBox(height: 13),
-      const Text('your quiet identity', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+      Text('@$username', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
       const SizedBox(height: 3),
-      const Text('@quietly_here', style: TextStyle(color: AppTheme.muted, fontSize: 12)),
+      const Text('Your Spooky identity', style: TextStyle(color: AppTheme.muted, fontSize: 12)),
       const SizedBox(height: 10),
       const Text('Here for the conversations, not the spotlight. ✨', textAlign: TextAlign.center,
         style: TextStyle(color: Color(0xFFD4CCDF), fontSize: 12)),
@@ -40,7 +44,6 @@ class ProfileScreen extends StatelessWidget {
     const SizedBox(height: 12),
     PostCard(post: mockPosts.first),
   ]);
-
 }
 
 class _Stat extends StatelessWidget {
