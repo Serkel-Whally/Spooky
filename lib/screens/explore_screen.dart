@@ -5,6 +5,7 @@ import '../services/social_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/post_card.dart';
 import 'topic_feed_screen.dart';
+import 'communities_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -48,6 +49,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       const Text('Find your corner.',style:TextStyle(fontSize:25,fontWeight:FontWeight.w900,letterSpacing:-.7)),
       const SizedBox(height:6),
       const Text('Discover people and conversations that feel like you.',style:TextStyle(color:AppTheme.muted,fontSize:12)),
+      const SizedBox(height:14),
+      InkWell(borderRadius:BorderRadius.circular(17),onTap:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>const CommunitiesScreen())),child:Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:13),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF39264F),Color(0xFF211A30)]),borderRadius:BorderRadius.circular(17),border:Border.all(color:AppTheme.line)),child:Row(children:[const Icon(Icons.diversity_3_rounded,color:AppTheme.lavender,size:23),const SizedBox(width:11),const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Explore communities',style:TextStyle(fontWeight:FontWeight.w800,fontSize:12)),SizedBox(height:3),Text('Find your people and join a conversation.',style:TextStyle(color:AppTheme.muted,fontSize:10))])),const Icon(Icons.arrow_forward_rounded,color:AppTheme.muted,size:17)])),
       const SizedBox(height:19),
       TextField(controller:_search,onChanged:_onSearch,textInputAction:TextInputAction.search,
         decoration:InputDecoration(prefixIcon:const Icon(Icons.search_rounded),hintText:'Search people or conversations',
