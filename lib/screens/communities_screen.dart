@@ -84,7 +84,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>{
     Expanded(child:ListView.separated(itemCount:members.length,separatorBuilder:(_,__)=>const Divider(color:AppTheme.line,height:1),itemBuilder:(ctx,i){
      final m=members[i],role=m['role']?.toString()??'member',userId=m['user_id']?.toString()??'',isSelf=userId.isEmpty||userId==community['created_by']?.toString();
      final canManage=community['my_role']=='owner'||community['my_role']=='moderator';
-     final canRemove=canManage&&role=='member'&&userId!=community['created_by']?.toString();
+     final canRemove=canManage&&userId!=community['created_by']?.toString()&&(community['my_role']=='owner'?role!='owner':role=='member');
      final canSetRole=community['my_role']=='owner'&&!isSelf&&role!='owner';
      return ListTile(contentPadding:EdgeInsets.zero,leading:CircleAvatar(backgroundColor:AppTheme.violet.withValues(alpha:.2),child:Text((m['username']?.toString().isNotEmpty==true?m['username'].toString()[0]:'?').toUpperCase(),style:const TextStyle(color:AppTheme.lavender,fontWeight:FontWeight.w800))),
       title:Text(m['display_name']?.toString().isNotEmpty==true?m['display_name'].toString():'@'+(m['username']?.toString()??'member'),style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800)),
