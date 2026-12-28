@@ -59,16 +59,26 @@ class AuthService {
   }
 
   Future<AuthUser?> getSession() async {
-    final response = await _dio.get('get-session');
-    final data = _asMap(response.data);
-    final user = data?['user'];
-    if (user is! Map) return null;
-    return AuthUser.fromJson(Map<String, dynamic>.from(user));
+    try {
+      final response = await _dio.get('get-session');
+      final data = _asMap(response.data);
+      final user = data?['user'];
+      if (user is! Map) return null;
+      return AuthUser.fromJson(Map<String, dynamic>.from(user));
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 401) {
+        await _secureStorage.delete(key: _cookieKey);
+        return null;
+      }
+      rethrow;
+    }
   }
 
   Future<void> signOut() async {
     try {
       await _dio.post('sign-out');
+    } catch (_) {
+      // Clear the local session even when the device is offline.
     } finally {
       await _secureStorage.delete(key: _cookieKey);
     }
