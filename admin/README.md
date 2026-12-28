@@ -6,7 +6,7 @@ Standalone, dependency-free moderation dashboard source. Deploy this directory a
 1. Create a Spooky account using Neon Auth.
 2. Run `backend/scripts/grant-admin.sql` as the Neon database owner after replacing the email placeholder with the exact administrator email.
 3. Deploy the latest `profileapi` function source (deployment 14 is active).
-4. Open the admin site and sign in with that account. The UI stores the short-lived session JWT in tab-scoped session storage and clears it when signing out.
+4. Open the admin site and sign in with that account. The UI stores the session JWT in tab-scoped session storage and clears it when signing out. The dashboard sends it as a bearer token; moderator RPCs still enforce roles in the database.
 
 ## Features
 - Admin-only login check (authorization enforced by database RPCs, not the UI).
