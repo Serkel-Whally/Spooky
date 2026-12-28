@@ -6,22 +6,34 @@ Spooky is an anonymous-first social network designed around pseudonymous identit
 
 ## Mobile app
 
-The first client is a Flutter application targeting Android and iOS. The current frontend includes a dark-first interface, onboarding, sign-in/sign-up screens, pseudonymous username validation, a sample feed, explore, post composition, activity, and profile screens.
+The first client is a Flutter application targeting Android and iOS. The current frontend includes onboarding, email/password account screens, session restoration, sign-out, a dark-first feed, Explore, post composition, Activity, and a profile view.
 
 ## Run locally
 
 1. Install the Flutter SDK (stable channel).
 2. Run `flutter pub get`.
-3. Run `flutter run` on an Android or iOS device/emulator.
+3. Run `flutter analyze`.
+4. Run `flutter test`.
+5. Run `flutter run` on an Android or iOS device/emulator.
 
-## Current implementation status
+## Authentication
 
-Onboarding and authentication UI are implemented, including client-side validation and an 18+ confirmation for registration. **Authentication is not connected**: account creation, sign-in, password recovery, Google OAuth, identity persistence, and backend APIs require a configured authentication service. The existing feed and profile content remains local sample data. Do not treat the current form as a working account system.
+The app is connected to a dedicated Neon Managed Better Auth project in AWS Europe (Frankfurt). Email/password sign-up and sign-in call the Better Auth API. Session cookies are stored with Flutter Secure Storage and sent with subsequent requests. The app checks the saved session on launch and exposes sign-out from the profile.
+
+The sign-up username is currently stored in Better Auth's persistent `name` field and displayed as the public Spooky identity. A separate profile service with globally unique username enforcement, profile editing, and user-owned content is still required.
+
+### Not yet enabled or verified
+
+- Email verification is currently disabled in the development auth configuration; enable it and add the verification-code flow before public launch.
+- Google OAuth is configured as a shared provider at the auth service, but the native Flutter OAuth redirect/deep-link flow is not implemented.
+- Password reset UI and deep-link handling are not implemented.
+- No real-user end-to-end sign-up/sign-in test has been performed from an Android/iOS build.
+- Flutter analysis and tests have not been run in this environment.
+
+The 18+ checkbox is a self-declaration, not verified age assurance. The current feed, notifications, and post content remain local sample data; publishing, moderation, and social graph APIs are not connected.
 
 ## Identity and safety
 
-- Members are represented publicly by a chosen username.
-- Email and password fields are intended for private account access and must be handled by a secure auth provider.
-- Pseudonymity is not absolute anonymity; the platform must remain accountable for abuse and safety.
-- Age confirmation in this prototype is a UI acknowledgement, not verified age assurance.
-
+- Members are represented publicly by a chosen pseudonymous name.
+- Email and password are private account credentials; never expose them in public profile data.
+- Pseudonymity is not absolute anonymity. The platform must remain accountable for abuse and safety.
