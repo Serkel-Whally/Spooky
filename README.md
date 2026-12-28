@@ -67,6 +67,7 @@ All six migrations have been applied to the Neon `main` branch.
 - Report submission and account blocking are implemented in the API and mobile post menu. Blocked members are filtered from feeds, mutual follows are removed, and follow/reaction/comment actions between blocked accounts are rejected.
 - The report queue and moderation audit trail are persistent. A separate static admin dashboard is scaffolded in `admin/`; deploy it with that directory as the project root. Admin login is gated by the database `spooky_admins` table, and report/content RPCs independently enforce that role.
 - Before the first moderator can sign in, create the owner account in Neon Auth and run `backend/scripts/grant-admin.sql` as the database owner with that account's email. Do not give admin access to an unverified account.
+- Communities are public-only in this milestone; private membership requests, member rosters, moderator tools, and ownership transfer are not yet implemented.
 - Appeals, automated moderation, rate limiting, and mute controls are not yet implemented.
 - Email verification is disabled in the development auth configuration. Enable it and add the verification-code flow before public launch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
