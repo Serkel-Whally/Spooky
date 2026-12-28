@@ -104,7 +104,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>{
        if(canRemove)const PopupMenuItem(value:'remove',child:Text('Remove from community')),
       ]):null);
     }))
-   ])))));
+   ]))))));
   }catch(e){if(mounted)_message(SocialService.readableError(e));}
  }
  Future<void> _compose()async{
