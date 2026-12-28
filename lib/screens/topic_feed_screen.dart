@@ -22,10 +22,14 @@ class _TopicFeedScreenState extends State<TopicFeedScreen>{
       if(posts.isEmpty)return _empty(Icons.forum_outlined,'No conversations yet','Be the first to share something in this topic.',false);
       return ListView(padding:const EdgeInsets.fromLTRB(16,12,16,24),children:[
         Padding(padding:const EdgeInsets.fromLTRB(4,0,4,15),child:Text('Conversations about ${widget.topic}',style:const TextStyle(color:AppTheme.muted,fontSize:12))),
-        ...posts.map((post)=>PostCard(post:post)),
+        ...posts.map((post)=>PostCard(post:post,onLike:(active)=>_reaction(post,active))),
       ]);
     })),
   );
+  Future<void> _reaction(SpookyPost post,bool active)async{
+    try{await SocialService.instance.setReaction(post.id,active);}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(SocialService.readableError(e))));}
+  }
   Widget _empty(IconData icon,String title,String message,bool retry)=>Center(child:Padding(padding:const EdgeInsets.all(28),child:Column(mainAxisSize:MainAxisSize.min,children:[
     Icon(icon,color:AppTheme.lavender,size:36),const SizedBox(height:12),Text(title,style:const TextStyle(fontSize:16,fontWeight:FontWeight.w800)),const SizedBox(height:6),
     Text(message,textAlign:TextAlign.center,style:const TextStyle(color:AppTheme.muted,fontSize:12,height:1.5)),
