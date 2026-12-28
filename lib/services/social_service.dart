@@ -15,7 +15,6 @@ class SocialService {
   static const _baseUrl = 'https://br-wild-glitter-bh9mvml5-profileapi.compute.c-10.eu-central-1.aws.neon.tech/';
   final _storage = const FlutterSecureStorage();
   final _dio = Dio(BaseOptions(baseUrl: _baseUrl, connectTimeout: const Duration(seconds: 15), receiveTimeout: const Duration(seconds: 20), headers: const {'Accept': 'application/json', 'Content-Type': 'application/json'}));
-
   Future<List<SpookyPost>> getPosts({String feed = 'for-you'}) async {
     final response = await _dio.get('posts', queryParameters: {'feed': feed, 'limit': 40});
     final rows = (response.data['posts'] as List? ?? const []);
@@ -29,13 +28,15 @@ class SocialService {
     final response = await _dio.put('posts/' + postId + '/reaction', data: {'active': active});
     return Map<String, dynamic>.from(response.data);
   }
+  Future<bool> setFollow(String userId, bool active) async {
+    final response = await _dio.put('users/' + userId + '/follow', data: {'active': active});
+    return response.data['following'] == true;
+  }
   Future<List<Map<String, dynamic>>> getComments(String postId) async {
     final response = await _dio.get('posts/' + postId + '/comments');
     return (response.data['comments'] as List? ?? const []).map((row) => Map<String, dynamic>.from(row)).toList();
   }
-  Future<void> addComment(String postId, String body) async {
-    await _dio.post('posts/' + postId + '/comments', data: {'body': body});
-  }
+  Future<void> addComment(String postId, String body) async { await _dio.post('posts/' + postId + '/comments', data: {'body': body}); }
   static String readableError(Object error) {
     if (error is DioException) {
       final data = error.response?.data;
