@@ -22,5 +22,10 @@ class SocialService {
  Future<bool> setCommunityMembership(String id,bool active)async{final r=await _dio.put('communities/$id/membership',data:{'active':active});return active?r.data['joined']==true:r.data['left']==true;}
  Future<List<SpookyPost>> getCommunityPosts(String id)async{final r=await _dio.get('communities/$id/posts',queryParameters:{'limit':40});return (r.data['posts'] as List? ?? const[]).map((x)=>SpookyPost.fromJson(Map<String,dynamic>.from(x))).toList();}
  Future<SpookyPost> createCommunityPost(String id,{required String body,required String topic,required bool confession})async{final r=await _dio.post('communities/$id/posts',data:{'body':body,'topic':topic,'isConfession':confession});return SpookyPost.fromJson(Map<String,dynamic>.from(r.data['post']));}
+ Future<List<Map<String,dynamic>>> getCommunityMembers(String id)async{final r=await _dio.get('communities/$id/members');return (r.data['members'] as List? ?? const[]).map((x)=>Map<String,dynamic>.from(x)).toList();}
+ Future<void> setCommunityMemberRole(String communityId,String userId,String role)async{await _dio.put('communities/$communityId/members/$userId',data:{'role':role});}
+ Future<void> removeCommunityMember(String communityId,String userId)async{await _dio.delete('communities/$communityId/members/$userId');}
+ Future<List<Map<String,dynamic>>> getNotifications()async{final r=await _dio.get('notifications',queryParameters:{'limit':60});return (r.data['notifications'] as List? ?? const[]).map((x)=>Map<String,dynamic>.from(x)).toList();}
+ Future<void> markNotificationRead([String? id])async{await _dio.put('notifications/read',data:{'id':id});}
  static String readableError(Object error){if(error is DioException){final d=error.response?.data;if(d is Map&&d['error'] is String)return d['error'] as String;if(error.type==DioExceptionType.connectionError||error.type==DioExceptionType.connectionTimeout||error.type==DioExceptionType.receiveTimeout)return 'Could not connect. Check your internet connection and try again.';}return 'Something went wrong. Please try again.';}
 }
