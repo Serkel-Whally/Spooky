@@ -27,7 +27,9 @@ A Neon Function named `profileapi` provides the authenticated profile API:
 - Usernames are case-insensitively unique in PostgreSQL. A collision returns HTTP 409.
 - Profile rows reference `neon_auth.user(id)` and are removed when the auth user is deleted.
 
-The profile API is deployed at:
+The profile API is deployed and its latest active Neon Functions deployment completed successfully (deployment 4). The deployment bundle must include both `index.mjs` and `package.json` at the ZIP root so the `pg` dependency is installed.
+
+API URL:
 `https://br-wild-glitter-bh9mvml5-profileapi.compute.c-10.eu-central-1.aws.neon.tech/`
 
 The SQL migration is in `backend/migrations/001_spooky_profiles.sql`; the function source is in `backend/profile-api/`. The Flutter profile screen loads persisted profile data and the Edit Profile screen saves changes through the API.
