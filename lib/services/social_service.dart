@@ -16,5 +16,11 @@ class SocialService {
  Future<void> report({required String targetType,required String targetId,required String reason,String details=''})async{await _dio.post('reports',data:{'targetType':targetType,'targetId':targetId,'reason':reason,'details':details});}
  Future<List<Map<String,dynamic>>> getComments(String id)async{final r=await _dio.get('posts/$id/comments');return (r.data['comments'] as List? ?? const[]).map((x)=>Map<String,dynamic>.from(x)).toList();}
  Future<void> addComment(String id,String body)async{await _dio.post('posts/$id/comments',data:{'body':body});}
+
+ Future<List<Map<String,dynamic>>> getCommunities({String query=''})async{final r=await _dio.get('communities',queryParameters:{if(query.trim().isNotEmpty)'q':query.trim(),'limit':40});return (r.data['communities'] as List? ?? const[]).map((x)=>Map<String,dynamic>.from(x)).toList();}
+ Future<Map<String,dynamic>> createCommunity({required String name,required String slug,required String description,required String category})async{final r=await _dio.post('communities',data:{'name':name,'slug':slug,'description':description,'category':category});return Map<String,dynamic>.from(r.data['community']);}
+ Future<bool> setCommunityMembership(String id,bool active)async{final r=await _dio.put('communities/$id/membership',data:{'active':active});return active?r.data['joined']==true:r.data['left']==true;}
+ Future<List<SpookyPost>> getCommunityPosts(String id)async{final r=await _dio.get('communities/$id/posts',queryParameters:{'limit':40});return (r.data['posts'] as List? ?? const[]).map((x)=>SpookyPost.fromJson(Map<String,dynamic>.from(x))).toList();}
+ Future<SpookyPost> createCommunityPost(String id,{required String body,required String topic,required bool confession})async{final r=await _dio.post('communities/$id/posts',data:{'body':body,'topic':topic,'isConfession':confession});return SpookyPost.fromJson(Map<String,dynamic>.from(r.data['post']));}
  static String readableError(Object error){if(error is DioException){final d=error.response?.data;if(d is Map&&d['error'] is String)return d['error'] as String;if(error.type==DioExceptionType.connectionError||error.type==DioExceptionType.connectionTimeout||error.type==DioExceptionType.receiveTimeout)return 'Could not connect. Check your internet connection and try again.';}return 'Something went wrong. Please try again.';}
 }
