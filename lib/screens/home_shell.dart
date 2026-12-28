@@ -8,6 +8,7 @@ import 'compose_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import 'auth_screen.dart';
+import 'settings_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.currentUserName = 'quietly_here'});
@@ -42,7 +43,7 @@ class _HomeShellState extends State<HomeShell> {
     ];
     return Scaffold(
       appBar: AppBar(titleSpacing: 20, title: const Row(children: [GhostMark(size: 29), SizedBox(width: 9), Text('spooky', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: -.8))]),
-        actions: [IconButton(onPressed: () {}, icon: const Icon(Icons.search_rounded, color: AppTheme.muted)), Padding(padding: const EdgeInsets.only(right: 16), child: IconButton(onPressed: () {}, icon: const Icon(Icons.tune_rounded, color: AppTheme.muted)))]),
+        actions: [IconButton(onPressed: () => setState(() => index = 1), tooltip: 'Search and explore', icon: const Icon(Icons.search_rounded, color: AppTheme.muted)), Padding(padding: const EdgeInsets.only(right: 16), child: IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())), tooltip: 'Settings', icon: const Icon(Icons.tune_rounded, color: AppTheme.muted)))]),
       body: index == 2 ? ComposeScreen(onClose: () => setState(() => index = 0), onPublished: () => setState(() { feedRefresh++; index = 0; })) : IndexedStack(index: index, children: pages),
       bottomNavigationBar: Container(decoration: const BoxDecoration(color: AppTheme.surface, border: Border(top: BorderSide(color: AppTheme.line))), child: SafeArea(top: false, child: SizedBox(height: 64, child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
         _nav(Icons.home_rounded, 'Home', 0), _nav(Icons.explore_outlined, 'Explore', 1),
