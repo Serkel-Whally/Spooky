@@ -38,6 +38,11 @@ The Neon Function `profileapi` is the authenticated application API:
 - `PUT /communities/:id/membership` joins or leaves a community.
 - `GET /communities/:id/posts` loads a member-only community feed.
 - `POST /communities/:id/posts` publishes a conversation for community members.
+- `GET /communities/:id/members` lists members for community members.
+- `PUT /communities/:id/members/:userId` lets owners grant or remove moderator status.
+- `DELETE /communities/:id/members/:userId` lets owners/moderators remove eligible members.
+- `GET /notifications` returns the signed-in member's persistent community activity.
+- `PUT /notifications/read` marks one notification or all notifications as read.
 - `POST /reports` submits a report for a post, comment, or member.
 - `POST /admin/login` signs in through Neon Auth and returns a short-lived bearer token.
 - `GET /admin/session`, `/admin/overview`, and `/admin/reports?status=open|reviewing|resolved|dismissed|all` provide protected moderation data.
@@ -56,24 +61,25 @@ The Data API is enabled for the `spooky` database with the Managed Auth provider
 - `backend/migrations/004_spooky_admin_moderation.sql` — admin roles, report queue, moderation audit log, content moderation states, and admin-only RPCs.
 - `backend/migrations/005_spooky_explore.sql` — authenticated people/post search, topic discovery, and topic feeds.
 - `backend/migrations/006_spooky_communities.sql` — public communities, owner/member records, community posts, and authenticated community RPCs.
+- `backend/migrations/007_spooky_community_management_notifications.sql` — member management, role permissions, and persistent in-app community notifications.
 - `backend/scripts/grant-admin.sql` — owner account provisioning template (replace the email placeholder and run as database owner).
 
-All six migrations have been applied to the Neon `main` branch.
+All seven migrations have been applied to the Neon `main` branch.
 
 ## Current limitations and verification
 
 - Explore now uses live search, topic feeds, and community discovery backed by authenticated database functions.
-- Communities support creation, public joining/leaving, member counts, and member-only community conversation feeds. Community owners are protected from accidentally leaving their own community.
+- Communities support creation, public joining/leaving, member counts, and member-only community conversation feeds. Owners can appoint moderators; owners and moderators can remove eligible members. Community joins, new community posts, and moderator appointments generate in-app notifications.
 - Report submission and account blocking are implemented in the API and mobile post menu. Blocked members are filtered from feeds, mutual follows are removed, and follow/reaction/comment actions between blocked accounts are rejected.
 - The report queue and moderation audit trail are persistent. A separate static admin dashboard is scaffolded in `admin/`; deploy it with that directory as the project root. Admin login is gated by the database `spooky_admins` table, and report/content RPCs independently enforce that role.
 - Before the first moderator can sign in, create the owner account in Neon Auth and run `backend/scripts/grant-admin.sql` as the database owner with that account's email. Do not give admin access to an unverified account.
-- Communities are public-only in this milestone; private membership requests, member rosters, moderator tools, and ownership transfer are not yet implemented.
+- Communities are public-only; private membership requests and ownership transfer are not yet implemented. Push notifications are not configured; activity is currently in-app.
 - Appeals, automated moderation, rate limiting, and mute controls are not yet implemented.
 - Email verification is disabled in the development auth configuration. Enable it and add the verification-code flow before public launch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
-- Neon Function deployment 15 is active and completed. It includes the authenticated Explore search and topic endpoints alongside the existing safety and moderation routes. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
+- Neon Function deployment 18 is active and completed. It includes authenticated Explore, community, member-management, and notification endpoints alongside the existing safety and admin moderation routes. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
 - A live authenticated API round-trip and a device-level sign-up/post/comment/reaction/search test have not been completed from this environment because external DNS resolution is unavailable here.
 - Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
