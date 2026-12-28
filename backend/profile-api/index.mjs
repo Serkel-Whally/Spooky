@@ -15,6 +15,11 @@ const f=p.match(/^\/users\/([0-9a-f-]{36})\/follow$/i);if(f&&request.method==='P
 const b=p.match(/^\/users\/([0-9a-f-]{36})\/block$/i);if(b&&request.method==='PUT'){const x=await request.json();return json(await rpc(t,'spooky_set_block',{p_user_id:b[1],p_active:x.active===true}));}
 if(p==='/blocks'&&request.method==='GET')return json({blocks:await rpc(t,'spooky_list_blocks')});
 if(p==='/reports'&&request.method==='POST'){const x=await request.json();return json(await rpc(t,'spooky_create_report',{p_target_type:x.targetType,p_target_id:x.targetId,p_reason:x.reason,p_details:x.details||''}),201);}
+if(p==='/admin/session'&&request.method==='GET'){const allowed=await rpc(t,'spooky_is_admin');return json({user:{id:s.user.id,email:s.user.email,name:s.user.name},isAdmin:allowed===true});}
+if(p==='/admin/overview'&&request.method==='GET')return json({overview:await rpc(t,'spooky_admin_overview')});
+if(p==='/admin/reports'&&request.method==='GET')return json({reports:await rpc(t,'spooky_admin_list_reports',{p_status:u.searchParams.get('status')||'open',p_limit:Math.min(Math.max(Number(u.searchParams.get('limit')||50),1),100)})});
+const ar=p.match(/^\/admin\/reports\/([0-9a-f-]{36})$/i);if(ar&&request.method==='PUT'){const x=await request.json();return json(await rpc(t,'spooky_admin_review_report',{p_report_id:ar[1],p_status:x.status,p_note:x.note||''}));}
+const ac=p.match(/^\/admin\/content\/(post|comment)\/([0-9a-f-]{36})$/i);if(ac&&request.method==='PUT'){const x=await request.json();return json(await rpc(t,'spooky_admin_moderate_content',{p_target_type:ac[1],p_target_id:ac[2],p_status:x.status,p_note:x.note||''}));}
 const d=p.match(/^\/posts\/([0-9a-f-]{36})$/i);if(d&&request.method==='DELETE')return json(await rpc(t,'spooky_delete_post',{p_post_id:d[1]}));
 return json({error:'Route not found.'},404);
 }catch(e){if(e?.code==='23505')return json({error:'You have already reported this item.'},409);if(e?.code==='23514'||e?.status===400)return json({error:e.message||'Some submitted details are invalid.'},400);if(e?.status===401||e?.status===403)return json({error:'Your session has expired. Please sign in again.'},401);return json({error:'Could not complete that request right now.'},500);}}};
