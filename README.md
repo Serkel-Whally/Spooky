@@ -49,12 +49,12 @@ All three migrations have been applied to the Neon `main` branch.
 
 - The profile screen is not yet fully wired to load and save the persisted profile; the backend profile endpoints are available.
 - Report submission and account blocking are implemented in the API and mobile post menu. Blocked members are filtered from feeds, mutual follows are removed, and follow/reaction/comment actions between blocked accounts are rejected.
-- The report queue is stored for moderators, but a protected moderator dashboard, review actions, appeals, automated moderation, rate limiting, and mute controls are not yet implemented.
+- The report queue is stored for moderators, but a protected moderator dashboard, review actions, appeals, automated moderation, rate limiting, and mute controls are not yet implemented. The new API source is committed, but its attempted Neon Function deployment failed; the live API is still on deployment 7 and does not yet expose the new safety routes.
 - Email verification is disabled in the development auth configuration. Enable it and add the verification-code flow before public launch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
-- Neon Function deployment 7 remains the last confirmed active deployment until deployment 9 finishes successfully. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
+- Neon Function deployment 7 is the last confirmed active deployment. Deployment 9 failed during packaging, so reporting and blocking are not yet available through the live API. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
 - A live authenticated API round-trip and a device-level sign-up/post/comment/reaction test have not been completed from this environment because external DNS resolution is unavailable here.
 - Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
