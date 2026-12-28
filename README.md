@@ -49,7 +49,7 @@ Both migrations have been applied to the Neon `main` branch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
-- The API deployment is active (Neon Function deployment 6). Database tables and RPC functions were created and confirmed in Neon.
+- The API deployment is active (Neon Function deployment 7). Each authenticated request initializes the caller's public profile if it does not exist yet. Database tables and RPC functions were created and confirmed in Neon.
 - A live authenticated API round-trip and a device-level sign-up/post/comment/reaction test have not been completed from this environment because external DNS resolution is unavailable here.
 - Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
