@@ -62,9 +62,10 @@ The Data API is enabled for the `spooky` database with the Managed Auth provider
 - `backend/migrations/005_spooky_explore.sql` — authenticated people/post search, topic discovery, and topic feeds.
 - `backend/migrations/006_spooky_communities.sql` — public communities, owner/member records, community posts, and authenticated community RPCs.
 - `backend/migrations/007_spooky_community_management_notifications.sql` — member management, role permissions, and persistent in-app community notifications.
+- `backend/migrations/008_spooky_community_moderation_guard.sql` — explicit authorization guard for community member removal.
 - `backend/scripts/grant-admin.sql` — owner account provisioning template (replace the email placeholder and run as database owner).
 
-All seven migrations have been applied to the Neon `main` branch.
+All eight migrations have been applied to the Neon `main` branch.
 
 ## Current limitations and verification
 
@@ -79,7 +80,7 @@ All seven migrations have been applied to the Neon `main` branch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
-- Neon Function deployment 18 is active and completed. It includes authenticated Explore, community, member-management, and notification endpoints alongside the existing safety and admin moderation routes. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
+- Neon Function deployment 18 is active and completed. It includes authenticated Explore, community, member-management, and notification endpoints alongside the existing safety and admin moderation routes. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Community management and notification RPC permissions were verified: authenticated users can execute them, anonymous users cannot.
 - A live authenticated API round-trip and a device-level sign-up/post/comment/reaction/search test have not been completed from this environment because external DNS resolution is unavailable here.
 - Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
