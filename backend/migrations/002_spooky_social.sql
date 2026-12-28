@@ -73,7 +73,7 @@ CREATE OR REPLACE FUNCTION public.spooky_feed(p_feed text DEFAULT 'for-you', p_l
      (p.author_id=auth.uid()) AS is_mine
    FROM public.spooky_posts p JOIN public.spooky_profiles pr ON pr.user_id=p.author_id
    WHERE p.deleted_at IS NULL AND (p_feed <> 'following' OR p.author_id=auth.uid() OR EXISTS(SELECT 1 FROM public.spooky_follows f WHERE f.follower_id=auth.uid() AND f.following_id=p.author_id))
-   ORDER BY p.created_at DESC LIMIT LEAST(GREATEST(COALESCE(p_limit,40),1),50)
+   ORDER BY CASE WHEN p_feed='trending' THEN (SELECT count(*) FROM public.spooky_reactions r WHERE r.post_id=p.id) END DESC NULLS LAST, p.created_at DESC\n   LIMIT LEAST(GREATEST(COALESCE(p_limit,40),1),50)
  ) x
 $$;
 
