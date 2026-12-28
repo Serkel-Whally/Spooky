@@ -32,9 +32,7 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
     try {
       await SocialService.instance.setBlock(id, false);
       if (!mounted) return;
-      setState(() {
-        _future = Future.value(_cachedWithout(id));
-      });
+      setState(() => _future = SocialService.instance.getBlocks());
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Account unblocked.')));
     } catch (error) {
       if (!mounted) return;
@@ -42,11 +40,6 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
     } finally {
       if (mounted) setState(() => _busy.remove(id));
     }
-  }
-
-  List<Map<String, dynamic>> _cachedWithout(String id) {
-    // Re-fetch after the server confirms the unblock so the list stays authoritative.
-    return [];
   }
 
   @override
