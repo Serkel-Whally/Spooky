@@ -80,7 +80,7 @@ All eight migrations have been applied to the Neon `main` branch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
-- Neon Function deployment 18 is active and completed. It includes authenticated Explore, community, member-management, and notification endpoints alongside the existing safety and admin moderation routes. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Community management and notification RPC permissions were verified: authenticated users can execute them, anonymous users cannot.
+- Neon Function deployment 17 remains the active completed deployment and includes the earlier Explore and basic community endpoints. The newer member-management and notification routes are committed in `backend/profile-api/index.mjs` but are not live yet; deployment 18 failed its bundle-load check, and a corrected deployment is still required. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Community management and notification RPC permissions were verified: authenticated users can execute them, anonymous users cannot.
 - A live authenticated API round-trip and a device-level sign-up/post/comment/reaction/search test have not been completed from this environment because external DNS resolution is unavailable here.
 - Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
