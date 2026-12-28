@@ -33,6 +33,11 @@ The Neon Function `profileapi` is the authenticated application API:
 - `GET /explore/search?q=...` searches public member profiles and post text, excluding blocked accounts.
 - `GET /topics` lists active discussion topics and post counts.
 - `GET /topics/feed?topic=...` loads conversations for a selected topic.
+- `GET /communities?q=...` searches public communities and returns membership state and member counts.
+- `POST /communities` creates a public community; its creator becomes the owner.
+- `PUT /communities/:id/membership` joins or leaves a community.
+- `GET /communities/:id/posts` loads a member-only community feed.
+- `POST /communities/:id/posts` publishes a conversation for community members.
 - `POST /reports` submits a report for a post, comment, or member.
 - `POST /admin/login` signs in through Neon Auth and returns a short-lived bearer token.
 - `GET /admin/session`, `/admin/overview`, and `/admin/reports?status=open|reviewing|resolved|dismissed|all` provide protected moderation data.
@@ -50,13 +55,15 @@ The Data API is enabled for the `spooky` database with the Managed Auth provider
 - `backend/migrations/003_spooky_safety.sql` — reports, blocks, block-aware feed filtering, and interaction safeguards.
 - `backend/migrations/004_spooky_admin_moderation.sql` — admin roles, report queue, moderation audit log, content moderation states, and admin-only RPCs.
 - `backend/migrations/005_spooky_explore.sql` — authenticated people/post search, topic discovery, and topic feeds.
+- `backend/migrations/006_spooky_communities.sql` — public communities, owner/member records, community posts, and authenticated community RPCs.
 - `backend/scripts/grant-admin.sql` — owner account provisioning template (replace the email placeholder and run as database owner).
 
-All five migrations have been applied to the Neon `main` branch.
+All six migrations have been applied to the Neon `main` branch.
 
 ## Current limitations and verification
 
-- Explore now uses live search and topic feeds backed by authenticated database functions.
+- Explore now uses live search, topic feeds, and community discovery backed by authenticated database functions.
+- Communities support creation, public joining/leaving, member counts, and member-only community conversation feeds. Community owners are protected from accidentally leaving their own community.
 - Report submission and account blocking are implemented in the API and mobile post menu. Blocked members are filtered from feeds, mutual follows are removed, and follow/reaction/comment actions between blocked accounts are rejected.
 - The report queue and moderation audit trail are persistent. A separate static admin dashboard is scaffolded in `admin/`; deploy it with that directory as the project root. Admin login is gated by the database `spooky_admins` table, and report/content RPCs independently enforce that role.
 - Before the first moderator can sign in, create the owner account in Neon Auth and run `backend/scripts/grant-admin.sql` as the database owner with that account's email. Do not give admin access to an unverified account.
