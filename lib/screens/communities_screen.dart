@@ -73,6 +73,40 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>{
  Future<void> _load()async{setState(()=>loading=true);try{final rows=await SocialService.instance.getCommunityPosts(id);if(mounted)setState((){posts=rows;error=null;});}catch(e){if(mounted)setState(()=>error=SocialService.readableError(e));}finally{if(mounted)setState(()=>loading=false);}}
  void _message(String value)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(value)));
  Future<void> _membership()async{if(busy)return;final joining=community['is_member']!=true;setState(()=>busy=true);try{await SocialService.instance.setCommunityMembership(id,joining);if(!mounted)return;setState((){community['is_member']=joining;if(joining)community['member_count']=((community['member_count'] as num?)?.toInt()??0)+1;else community['member_count']=((community['member_count'] as num?)?.toInt()??1)-1;});if(joining){_message('You joined the community.');await _load();}else _message('You left the community.');}catch(e){if(mounted)_message(SocialService.readableError(e));}finally{if(mounted)setState(()=>busy=false);}}
+ Future<void> _showMembers()async{
+  if(community['is_member']!=true)return;
+  try{
+   var members=await SocialService.instance.getCommunityMembers(id);
+   if(!mounted)return;
+   await showModalBottomSheet<void>(context:context,isScrollControlled:true,backgroundColor:AppTheme.surfaceRaised,builder:(ctx)=>StatefulBuilder(builder:(ctx,setSheet)=>SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(16,18,16,18),child:SizedBox(height:MediaQuery.of(ctx).size.height*.68,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Row(children:[const Expanded(child:Text('Community members',style:TextStyle(fontSize:19,fontWeight:FontWeight.w900))),Text('${members.length} people',style:const TextStyle(color:AppTheme.muted,fontSize:11))]),
+    const SizedBox(height:5),const Text('People making this corner what it is.',style:TextStyle(color:AppTheme.muted,fontSize:11)),const SizedBox(height:14),
+    Expanded(child:ListView.separated(itemCount:members.length,separatorBuilder:(_,__)=>const Divider(color:AppTheme.line,height:1),itemBuilder:(ctx,i){
+     final m=members[i],role=m['role']?.toString()??'member',userId=m['user_id']?.toString()??'',isSelf=userId.isEmpty||userId==community['created_by']?.toString();
+     final canManage=community['my_role']=='owner'||community['my_role']=='moderator';
+     final canRemove=canManage&&role=='member'&&userId!=community['created_by']?.toString();
+     final canSetRole=community['my_role']=='owner'&&!isSelf&&role!='owner';
+     return ListTile(contentPadding:EdgeInsets.zero,leading:CircleAvatar(backgroundColor:AppTheme.violet.withValues(alpha:.2),child:Text((m['username']?.toString().isNotEmpty==true?m['username'].toString()[0]:'?').toUpperCase(),style:const TextStyle(color:AppTheme.lavender,fontWeight:FontWeight.w800))),
+      title:Text(m['display_name']?.toString().isNotEmpty==true?m['display_name'].toString():'@'+(m['username']?.toString()??'member'),style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800)),
+      subtitle:Text('@${m['username']??'member'} · ${role.toUpperCase()}',style:const TextStyle(color:AppTheme.muted,fontSize:10)),
+      trailing:(canRemove||canSetRole)?PopupMenuButton<String>(icon:const Icon(Icons.more_horiz_rounded,color:AppTheme.muted),onSelected:(action)async{
+       try{
+        if(action=='remove')await SocialService.instance.removeCommunityMember(id,userId);
+        if(action=='promote')await SocialService.instance.setCommunityMemberRole(id,userId,'moderator');
+        if(action=='demote')await SocialService.instance.setCommunityMemberRole(id,userId,'member');
+        final latest=await SocialService.instance.getCommunityMembers(id);
+        setSheet(()=>members=latest);
+        if(mounted)_message(action=='remove'?'Member removed.':action=='promote'?'Moderator access granted.':'Moderator access removed.');
+       }catch(e){if(mounted)_message(SocialService.readableError(e));}
+      },itemBuilder:(_)=>[
+       if(canSetRole&&role!='moderator')const PopupMenuItem(value:'promote',child:Text('Make moderator')),
+       if(canSetRole&&role=='moderator')const PopupMenuItem(value:'demote',child:Text('Remove moderator')),
+       if(canRemove)const PopupMenuItem(value:'remove',child:Text('Remove from community')),
+      ]):null);
+    }))
+   ])))));
+  }catch(e){if(mounted)_message(SocialService.readableError(e));}
+ }
  Future<void> _compose()async{
   final controller=TextEditingController();String topic='General';bool confession=false;
   final value=await showModalBottomSheet<Map<String,dynamic>>(context:context,isScrollControlled:true,backgroundColor:AppTheme.surfaceRaised,builder:(ctx)=>StatefulBuilder(builder:(ctx,setSheet)=>Padding(padding:EdgeInsets.fromLTRB(18,18,18,MediaQuery.of(ctx).viewInsets.bottom+18),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -93,7 +127,7 @@ class _CommunityDetailScreenState extends State<CommunityDetailScreen>{
      const SizedBox(height:13),Text(community['name']?.toString()??'Community',style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,letterSpacing:-.5)),
      const SizedBox(height:6),Text(community['description']?.toString().isNotEmpty==true?community['description'].toString():'A place to connect and share.',style:const TextStyle(color:AppTheme.muted,fontSize:12,height:1.45)),
      const SizedBox(height:13),Row(children:[const Icon(Icons.people_outline_rounded,size:16,color:AppTheme.lavender),const SizedBox(width:6),Text('${community['member_count']??0} members',style:const TextStyle(color:AppTheme.muted,fontSize:11)),const SizedBox(width:12),_pill(community['category']?.toString()??'General')]),
-     const SizedBox(height:14),if(role=='owner')const Text('You created this community.',style:TextStyle(color:AppTheme.lavender,fontSize:11,fontWeight:FontWeight.w700)) else SizedBox(width:double.infinity,child:OutlinedButton(onPressed:busy?null:_membership,child:busy?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):Text(joined?'Leave community':'Join community'))),
+     const SizedBox(height:14),if(joined)Row(children:[Expanded(child:OutlinedButton(onPressed:_showMembers,child:const Text('View members'))),if(role!='owner')... [const SizedBox(width:8),Expanded(child:OutlinedButton(onPressed:busy?null:_membership,child:busy?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):const Text('Leave')))]]) else SizedBox(width:double.infinity,child:OutlinedButton(onPressed:busy?null:_membership,child:busy?const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)):const Text('Join community'))),
     ])),
     const SizedBox(height:22),const Text('COMMUNITY CONVERSATIONS',style:TextStyle(color:AppTheme.muted,fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1.2)),const SizedBox(height:10),
     if(!joined)_empty(Icons.lock_outline_rounded,'Join the conversation','Become a member to read and publish community posts.')
