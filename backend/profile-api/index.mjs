@@ -20,14 +20,27 @@ async function authenticatedUser(request) {
 async function ensureProfile(user) {
   const proposed = String(user.name).trim();
   const username = validUsername(proposed) ? proposed : `spooky_${String(user.id).replace(/-/g, '').slice(0, 10)}`;
-  const result = await pool.query(
-    `INSERT INTO public.spooky_profiles (user_id, username, display_name)
-     VALUES ($1, $2, $3)
-     ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
-     RETURNING user_id, username, display_name, bio, avatar_key, created_at, updated_at`,
-    [user.id, username, proposed.slice(0, 40)]
-  );
-  return result.rows[0];
+  try {
+    const result = await pool.query(
+      `INSERT INTO public.spooky_profiles (user_id, username, display_name)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
+       RETURNING user_id, username, display_name, bio, avatar_key, created_at, updated_at`,
+      [user.id, username, proposed.slice(0, 40)]
+    );
+    return result.rows[0];
+  } catch (error) {
+    if (error?.code !== '23505') throw error;
+    const fallback = `spooky_${String(user.id).replace(/-/g, '').slice(0, 10)}`;
+    const result = await pool.query(
+      `INSERT INTO public.spooky_profiles (user_id, username, display_name)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
+       RETURNING user_id, username, display_name, bio, avatar_key, created_at, updated_at`,
+      [user.id, fallback, proposed.slice(0, 40)]
+    );
+    return result.rows[0];
+  }
 }
 
 export default {
