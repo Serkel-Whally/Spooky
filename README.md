@@ -6,7 +6,7 @@ Spooky is an anonymous-first social network built around pseudonymous identity, 
 
 ## Mobile app
 
-The first client is a Flutter application targeting Android and iOS. It includes onboarding, email/password account screens, session restoration, sign-out, a dark-first feed, Explore, post composition, Activity, and a profile view.
+The first client is a Flutter application targeting Android and iOS. It includes onboarding, email/password account screens, session restoration, sign-out, a dark-first feed, live Explore search, topic discovery and topic feeds, post composition, Activity, and a profile view.
 
 ## Run locally
 
@@ -65,7 +65,7 @@ All five migrations have been applied to the Neon `main` branch.
 - Google OAuth is not yet wired to native Flutter callback/deep-link handling.
 - Password reset UI and deep-link handling are not implemented.
 - The 18+ checkbox is a self-declaration, not verified age assurance.
-- Neon Function deployment 14 is active and completed. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
+- Neon Function deployment 15 is active and completed. It includes the authenticated Explore search and topic endpoints alongside the existing safety and moderation routes. It includes report, block, and protected moderation routes. Each authenticated request initializes the caller's public profile if it does not exist yet. Safety tables and authenticated RPC permissions were confirmed in Neon.
 - A live authenticated API round-trip and a device-level sign-up/post/comment/reaction/search test have not been completed from this environment because external DNS resolution is unavailable here.
 - Flutter/Dart are not installed in this environment, so `flutter analyze`, `flutter test`, and Android/iOS builds have not been run.
 
