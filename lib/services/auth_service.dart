@@ -26,7 +26,7 @@ class AuthService {
   static const String _cookieKey = 'spooky_auth_session_cookie';
 
   final Dio _dio = Dio(BaseOptions(
-    baseUrl: _baseUrl,
+    baseUrl: '$_baseUrl/',
     connectTimeout: const Duration(seconds: 15),
     receiveTimeout: const Duration(seconds: 20),
     sendTimeout: const Duration(seconds: 15),
@@ -39,7 +39,7 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await _dio.post('/sign-up/email', data: {
+    final response = await _dio.post('sign-up/email', data: {
       'name': username,
       'email': email.trim(),
       'password': password,
@@ -51,7 +51,7 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await _dio.post('/sign-in/email', data: {
+    final response = await _dio.post('sign-in/email', data: {
       'email': email.trim(),
       'password': password,
     });
@@ -59,7 +59,7 @@ class AuthService {
   }
 
   Future<AuthUser?> getSession() async {
-    final response = await _dio.get('/get-session');
+    final response = await _dio.get('get-session');
     final data = _asMap(response.data);
     final user = data?['user'];
     if (user is! Map) return null;
@@ -68,7 +68,7 @@ class AuthService {
 
   Future<void> signOut() async {
     try {
-      await _dio.post('/sign-out');
+      await _dio.post('sign-out');
     } finally {
       await _secureStorage.delete(key: _cookieKey);
     }
