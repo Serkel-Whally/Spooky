@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ghost_mark.dart';
 import 'feed_screen.dart';
@@ -6,19 +7,45 @@ import 'explore_screen.dart';
 import 'compose_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
+import 'auth_screen.dart';
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
+  const HomeShell({super.key, this.currentUserName = 'quietly_here'});
+  final String currentUserName;
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> {
   int index = 0;
-  final pages = const [FeedScreen(), ExploreScreen(), SizedBox.shrink(), NotificationsScreen(), ProfileScreen()];
+
+  Future<void> _signOut() async {
+    try {
+      await AuthService.instance.signOut();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const AuthScreen()),
+        (route) => false,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Could not sign out. Please try again.'),
+      ));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      const FeedScreen(),
+      const ExploreScreen(),
+      const SizedBox.shrink(),
+      const NotificationsScreen(),
+      ProfileScreen(username: widget.currentUserName, onSignOut: _signOut),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
