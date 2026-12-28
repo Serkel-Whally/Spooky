@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../models/auth_user.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ghost_mark.dart';
+import 'home_shell.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -18,6 +21,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _obscurePassword = true;
   bool _adultConfirmed = false;
   bool _acceptedTerms = false;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -27,18 +31,44 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
     if (_isSignUp && (!_adultConfirmed || !_acceptedTerms)) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Please confirm you meet the age requirement and accept the community terms.'),
       ));
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Your details are ready. Secure account services will be enabled when the backend is connected.'),
-      duration: Duration(seconds: 4),
-    ));
+
+    setState(() => _busy = true);
+    try {
+      final AuthUser user;
+      if (_isSignUp) {
+        user = await AuthService.instance.signUp(
+          username: _username.text.trim(),
+          email: _email.text.trim(),
+          password: _password.text,
+        );
+      } else {
+        user = await AuthService.instance.signIn(
+          email: _email.text.trim(),
+          password: _password.text,
+        );
+      }
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => HomeShell(currentUserName: user.name)),
+        (route) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AuthService.readableError(error)),
+        behavior: SnackBarBehavior.floating,
+      ));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -133,16 +163,20 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ] else
               Align(alignment: Alignment.centerRight, child: TextButton(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password recovery will be available when account services are connected.'))),
+                onPressed: _busy ? null : () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('Password recovery will be available in a later account update.'),
+                )),
                 child: const Text('Forgot password?'),
               )),
             const SizedBox(height: 22),
             SizedBox(
               height: 54,
               child: FilledButton(
-                onPressed: _submit,
+                onPressed: _busy ? null : _submit,
                 style: FilledButton.styleFrom(backgroundColor: AppTheme.violet, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
-                child: Text(_isSignUp ? 'Create account' : 'Sign in', style: const TextStyle(fontWeight: FontWeight.w800)),
+                child: _busy
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Text(_isSignUp ? 'Create account' : 'Sign in', style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
             const SizedBox(height: 19),
@@ -151,7 +185,9 @@ class _AuthScreenState extends State<AuthScreen> {
             ]),
             const SizedBox(height: 17),
             OutlinedButton.icon(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Google sign-in will be enabled after OAuth is configured.'))),
+              onPressed: _busy ? null : () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text('Google sign-in is not configured in the mobile app yet. Use email and password for now.'),
+              )),
               icon: const Icon(Icons.g_mobiledata_rounded, size: 25),
               label: const Text('Continue with Google'),
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(51), side: const BorderSide(color: AppTheme.line), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
@@ -162,7 +198,7 @@ class _AuthScreenState extends State<AuthScreen> {
               children: [
                 Text(_isSignUp ? 'Already have an account? ' : 'New to Spooky? ', style: const TextStyle(color: AppTheme.muted, fontSize: 12)),
                 GestureDetector(
-                  onTap: () => setState(() {
+                  onTap: _busy ? null : () => setState(() {
                     _isSignUp = !_isSignUp;
                     _formKey.currentState?.reset();
                   }),
