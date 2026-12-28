@@ -13,6 +13,9 @@ const c=p.match(/^\/posts\/([0-9a-f-]{36})\/comments$/i);if(c&&request.method===
 const r=p.match(/^\/posts\/([0-9a-f-]{36})\/reaction$/i);if(r&&request.method==='PUT'){const b=await request.json();return json(await rpc(t,'spooky_set_reaction',{p_post_id:r[1],p_active:b.active===true}));}
 const f=p.match(/^\/users\/([0-9a-f-]{36})\/follow$/i);if(f&&request.method==='PUT'){const b=await request.json();return json(await rpc(t,'spooky_set_follow',{p_user_id:f[1],p_active:b.active===true}));}
 const b=p.match(/^\/users\/([0-9a-f-]{36})\/block$/i);if(b&&request.method==='PUT'){const x=await request.json();return json(await rpc(t,'spooky_set_block',{p_user_id:b[1],p_active:x.active===true}));}
+if(p==='/explore/search'&&request.method==='GET'){const q=(u.searchParams.get('q')||'').trim();if(q.length<2||q.length>80)return json({error:'Search must contain 2–80 characters.'},400);return json(await rpc(t,'spooky_explore_search',{p_query:q,p_limit:Math.min(Math.max(Number(u.searchParams.get('limit')||20),1),30)}));}
+if(p==='/topics'&&request.method==='GET')return json({topics:await rpc(t,'spooky_explore_topics')});
+if(p==='/topics/feed'&&request.method==='GET'){const topic=(u.searchParams.get('topic')||'').trim();if(!topic||topic.length>40)return json({error:'Choose a valid topic.'},400);return json({posts:await rpc(t,'spooky_topic_feed',{p_topic:topic,p_limit:Math.min(Math.max(Number(u.searchParams.get('limit')||40),1),50)})});}
 if(p==='/blocks'&&request.method==='GET')return json({blocks:await rpc(t,'spooky_list_blocks')});
 if(p==='/reports'&&request.method==='POST'){const x=await request.json();return json(await rpc(t,'spooky_create_report',{p_target_type:x.targetType,p_target_id:x.targetId,p_reason:x.reason,p_details:x.details||''}),201);}
 if(p==='/admin/session'&&request.method==='GET'){const allowed=await rpc(t,'spooky_is_admin');return json({user:s.user,isAdmin:allowed===true});}
