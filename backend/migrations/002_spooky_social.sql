@@ -134,3 +134,16 @@ END $$;
 
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT EXECUTE ON FUNCTION public.spooky_get_profile(), public.spooky_update_profile(text,text,text,text), public.spooky_feed(text,integer), public.spooky_create_post(text,text,boolean), public.spooky_set_reaction(uuid,boolean), public.spooky_list_comments(uuid), public.spooky_add_comment(uuid,text), public.spooky_set_follow(uuid,boolean), public.spooky_delete_post(uuid) TO authenticated;
+
+-- RPCs execute with the function owner's rights; lock down default PUBLIC execution.
+ALTER FUNCTION public.spooky_get_profile() SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_update_profile(text,text,text,text) SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_feed(text,integer) SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_create_post(text,text,boolean) SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_set_reaction(uuid,boolean) SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_list_comments(uuid) SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_add_comment(uuid,text) SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_set_follow(uuid,boolean) SET search_path = pg_catalog;
+ALTER FUNCTION public.spooky_delete_post(uuid) SET search_path = pg_catalog;
+REVOKE ALL ON FUNCTION public.spooky_get_profile(), public.spooky_update_profile(text,text,text,text), public.spooky_feed(text,integer), public.spooky_create_post(text,text,boolean), public.spooky_set_reaction(uuid,boolean), public.spooky_list_comments(uuid), public.spooky_add_comment(uuid,text), public.spooky_set_follow(uuid,boolean), public.spooky_delete_post(uuid) FROM PUBLIC, anonymous;
+GRANT EXECUTE ON FUNCTION public.spooky_get_profile(), public.spooky_update_profile(text,text,text,text), public.spooky_feed(text,integer), public.spooky_create_post(text,text,boolean), public.spooky_set_reaction(uuid,boolean), public.spooky_list_comments(uuid), public.spooky_add_comment(uuid,text), public.spooky_set_follow(uuid,boolean), public.spooky_delete_post(uuid) TO authenticated;
