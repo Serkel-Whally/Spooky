@@ -8,6 +8,9 @@ class SocialService {
  final _storage=const FlutterSecureStorage();
  final _dio=Dio(BaseOptions(baseUrl:_baseUrl,connectTimeout:const Duration(seconds:15),receiveTimeout:const Duration(seconds:20),headers:const {'Accept':'application/json','Content-Type':'application/json'}));
  Future<List<SpookyPost>> getPosts({String feed='for-you'})async{final r=await _dio.get('posts',queryParameters:{'feed':feed,'limit':40});return (r.data['posts'] as List? ?? const[]).map((x)=>SpookyPost.fromJson(Map<String,dynamic>.from(x))).toList();}
+ Future<List<Map<String,dynamic>>> getTopics()async{final r=await _dio.get('topics');return (r.data['topics'] as List? ?? const[]).map((x)=>Map<String,dynamic>.from(x)).toList();}
+ Future<Map<String,dynamic>> search(String query)async{final r=await _dio.get('explore/search',queryParameters:{'q':query.trim(),'limit':20});final data=Map<String,dynamic>.from(r.data as Map);return {'users':(data['users'] as List? ?? const[]).map((x)=>Map<String,dynamic>.from(x)).toList(),'posts':(data['posts'] as List? ?? const[]).map((x)=>SpookyPost.fromJson(Map<String,dynamic>.from(x))).toList()};}
+ Future<List<SpookyPost>> getTopicPosts(String topic)async{final r=await _dio.get('topics/feed',queryParameters:{'topic':topic,'limit':40});return (r.data['posts'] as List? ?? const[]).map((x)=>SpookyPost.fromJson(Map<String,dynamic>.from(x))).toList();}
  Future<SpookyPost> createPost({required String body,required String topic,required bool confession})async{final r=await _dio.post('posts',data:{'body':body,'topic':topic,'isConfession':confession});return SpookyPost.fromJson(Map<String,dynamic>.from(r.data['post']));}
  Future<Map<String,dynamic>> setReaction(String id,bool active)async{final r=await _dio.put('posts/$id/reaction',data:{'active':active});return Map<String,dynamic>.from(r.data);}
  Future<bool> setFollow(String id,bool active)async{final r=await _dio.put('users/$id/follow',data:{'active':active});return r.data['following']==true;}
